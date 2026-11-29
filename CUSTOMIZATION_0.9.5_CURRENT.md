@@ -33,12 +33,12 @@
 - 无障碍：未单独设置标签（文字本身可读）。
 
 ### 版本二：不带文字版（新版，当前使用）
-回退方式：FlClash 提交 `b3c16d2` 及之后（对应 prism_ui 提交 `f1c7883`）。
+回退方式：FlClash 提交 `b3c16d2` 及之后（对应 prism_ui 提交 `f1c7883`）；选中框 36 × 37、圆角 9 的版本对应 prism_ui 提交 `92054b5`。
 
 | 项目 | 数值 |
 |---|---|
 | 整体高度 `_height` | 48 dp |
-| 选中框 `_box` | 40 × 34 dp，圆角 10 dp（`BorderRadius.circular(10)`） |
+| 选中框 `_box` | 36 × 37 dp（窄而高），圆角 9 dp（`BorderRadius.circular(9)`） |
 | 图标 `_iconSize` | 28 dp |
 | 文字 | 无；`Semantics.label` 仍用菜单名（读屏用） |
 
