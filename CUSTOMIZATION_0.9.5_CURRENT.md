@@ -33,16 +33,17 @@
 - 无障碍：未单独设置标签（文字本身可读）。
 
 ### 版本二：不带文字版（新版，当前使用）
-回退点：FlClash 提交 `b3c16d2` 起（prism_ui `f1c7883`，黑色方块选中框）；当前版本对应 prism_ui 提交 `b267c4f`。
+回退点：FlClash 提交 `b3c16d2` 起（prism_ui `f1c7883`，黑色方块选中框）；当前版本对应 prism_ui 提交 `ab95a78`；选中框 45 × 40 的版本为 `b267c4f`。
 
 | 项目 | 数值 |
 |---|---|
 | 整体高度 `_height` | 46 dp |
-| 选中框 `_box` | 椭圆形，宽 45 × 高 40 dp（`Radius.elliptical(宽/2, 高/2)`），实心填充 |
+| 选中框 `_box` | 椭圆形，宽 57 × 高 38.3 dp（`Radius.elliptical(宽/2, 高/2)`），实心填充；长宽比取自悬浮底栏静止选中框（约 1.49 : 1） |
 | 图标 `_iconSize` | 28 dp |
 | 文字 | 无；`Semantics.label` 仍用菜单名（读屏用） |
 
 - 内容排列：只有图标，`Center` 居中，选中框与图标叠放（`Stack`）。
+- 选中框尺寸来源：悬浮底栏四个菜单时，选中框基准 64.83 × 45.06 dp，静止时宽乘 0.88、高乘 0.85，得 57.05 × 38.3 dp。
 - 选中框颜色（与悬浮底栏选中框同色，淡蓝）：取 `colorScheme.secondary` 的色相和色度，亮度浅色模式 90、深色模式 4，透明度 85%（`withValues(alpha: 0.85)`）。
 - 图标颜色：选中为 `colorScheme.primary`（蓝），未选中为 `colorScheme.onSurface`（黑）。
 - 选中框动画：300 ms，`Curves.easeInOutCubicEmphasized`；透明度 0→1，整体缩放 0.85→1（`scale`）。
