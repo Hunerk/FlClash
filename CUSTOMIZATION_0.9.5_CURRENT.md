@@ -33,17 +33,17 @@
 - 无障碍：未单独设置标签（文字本身可读）。
 
 ### 版本二：不带文字版（新版，当前使用）
-回退方式：FlClash 提交 `b3c16d2` 及之后（对应 prism_ui 提交 `f1c7883`）；选中框 36 × 37、圆角 9 的版本对应 prism_ui 提交 `92054b5`；圆环选中圈版本对应 prism_ui 提交 `4b18e88`。
+回退方式：FlClash 提交 `b3c16d2` 及之后（对应 prism_ui 提交 `f1c7883`）；选中框 36 × 37、圆角 9 的版本对应 prism_ui 提交 `92054b5`；圆环选中圈（线宽 3 dp，当前）对应 prism_ui 提交 `d4a6d0a`；线宽 2 dp 的版本为 `4b18e88`。
 
 | 项目 | 数值 |
 |---|---|
 | 整体高度 `_height` | 48 dp |
-| 选中圈 `_ring` | 圆环，外径 34 dp（图标 28 + 2 × (留白 1 + 线宽 2)），离图标 1 dp，线宽 2 dp |
+| 选中圈 `_ring` | 圆环，外径 36 dp（图标 28 + 2 × (留白 1 + 线宽 3)），离图标 1 dp，线宽 3 dp |
 | 图标 `_iconSize` | 28 dp |
 | 文字 | 无；`Semantics.label` 仍用菜单名（读屏用） |
 
 - 内容排列：只有图标，`Center` 居中，选中框与图标叠放（`Stack`）。
-- 选中圈：只描边不填充，颜色 `colorScheme.onSurface`（浅色模式为黑色，深色模式自动反色），`BoxShape.circle` + `Border.all(width: 2)`。
+- 选中圈：只描边不填充，颜色 `colorScheme.onSurface`（浅色模式为黑色，深色模式自动反色），`BoxShape.circle` + `Border.all(width: 3)`。
 - 颜色：选中和未选中图标都是 `onSurface`（黑色）；选中时由外圈区分。
 - 选中框动画：300 ms，`Curves.easeInOutCubicEmphasized`；透明度 0→1，圆圈整体缩放 0.85→1（`scale`）。
 
