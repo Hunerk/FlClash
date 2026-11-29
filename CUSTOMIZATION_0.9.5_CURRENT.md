@@ -9,11 +9,11 @@
 - 长按动态框：宽、高均为原始计算尺寸的 76.5%（乘数 0.765）
 
 ## 普通 NavigationBar（固定底栏）
-- 参照 Reddit：取消指示框；高度 56 dp；图标 24 dp，选中为实心；文字 11 sp，图标与文字间距 2 dp
-- 颜色：选中图标和文字同为 onSurface，未选中同为 onSurfaceVariant
+- 版本一（`main`，带文字）：Reddit 布局；高度 56 dp；图标 24 dp；文字 11 sp；图标与文字间距 2 dp
+- 版本二（分支 `icon-only`，无文字）：高度 56 dp；图标 26 dp；仅 `home.dart` 传 `showLabels: false`
+- 选中指示框保持原版（形状、颜色、动画不变）：带文字 64 × 26 dp；无文字 64 × 32 dp（随图标放大）
 - 背景色：#F7F7F7
 - 系统导航栏：透明且关闭对比度遮罩（systemNavigationBarContrastEnforced: false），底栏背景延伸到三键栏下方，融为一体
-- 纯图标版（分支 `icon-only`）：不显示文字；高度 52 dp；图标 27 dp；仅 `home.dart` 传 `showLabels: false`
 
 ## 后续变更
 - 以后所有修改只追加/更新本文件；0.9.4 基准文件保持不变。
