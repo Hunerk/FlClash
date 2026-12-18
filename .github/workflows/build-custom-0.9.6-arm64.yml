@@ -42,12 +42,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
       - name: Install Android NDK r28c
         run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "ndk;${{ env.NDK_VERSION }}"
+          sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          test -x "$sdkmanager"
+          yes | "$sdkmanager" --licenses >/dev/null || true
+          "$sdkmanager" "ndk;${{ env.NDK_VERSION }}"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${{ env.NDK_VERSION }}" >> "$GITHUB_ENV"
           test -d "$ANDROID_HOME/ndk/${{ env.NDK_VERSION }}"
       - name: Install Flutter dependencies
