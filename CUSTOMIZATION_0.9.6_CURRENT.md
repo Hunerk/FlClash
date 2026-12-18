@@ -17,7 +17,7 @@
 | Horizontal outer edge margin | 12 dp per side |
 | Top shadow room | 8 dp |
 | Internal bar padding | 3.72 dp per side |
-| Floating bar width | 251 dp (all destination counts) |
+| Floating bar width | 241 dp (4+ destinations); compact for 3 |
 | Four-item crowded overlap | 8.25 dp |
 | Four-item minimum lens width | 78.12 dp |
 | Icon size | 22.51 dp |
@@ -26,17 +26,17 @@
 | Resting lens height scale | 85% |
 | Pressed lens width/height scale | 76.5% |
 
-### Floating bar width — three-item compact, four-item 230 dp
+### Floating bar width — three-item compact, four-item 241 dp
 
 The previous 251 dp tight width was applied to every destination count. That incorrectly made the three-item startup dock as wide as the four-item dock.
 
 The layout is now count-aware:
 - **3 destinations:** compact width = `3 × 59.578 + 4 × 3.72 = 194.974 dp`.
-- **4 or more destinations:** fixed maximum width = **230 dp**.
+- **4 or more destinations:** fixed maximum width = **241 dp**.
 - Outer screen-edge margins remain **12 dp per side**, outside the pill width.
 - On a narrow screen, Flutter may constrain the bar below these target widths.
 
-The earlier width changes appeared ineffective because the three-item and four-item states were not being handled separately; the last change forced 251 dp in both states. This revision restores the compact three-item state and sets the actual four-item maximum to 230 dp.
+The earlier width changes appeared ineffective because the three-item and four-item states were not being handled separately; the last change forced 251 dp in both states. This revision restores the compact three-item state and sets the actual four-item maximum to 241 dp.
 
 ### Height calculation
 - Floating pill height: `50.5 dp` (reduced by exactly 2 dp from 52.5 dp).
