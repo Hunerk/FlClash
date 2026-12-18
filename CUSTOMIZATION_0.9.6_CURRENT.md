@@ -35,7 +35,7 @@ The previous implementation had a special branch for five or more destinations:
 
 The width is now applied uniformly to every destination count using both a maximum constraint and a tight `SizedBox(width: 251)`. This changes the actual layout width rather than only changing an unused four-item cap.
 
-- Target pill width: **251 dp**.
+- Target pill width: **251 dp** for Android mobile navigation, including five-item layouts.
 - Outer screen-edge margins: **12 dp per side**, outside the pill width.
 - On a screen too narrow to fit 251 dp plus both margins, Flutter constrains the bar to the available width.
 
