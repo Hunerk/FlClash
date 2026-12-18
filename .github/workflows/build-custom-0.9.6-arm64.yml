@@ -1,0 +1,74 @@
+name: FlClash 0.9.6 Customized ARM64 APK
+on:
+  push:
+    branches: [custom-0.9.6-arm64]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  FLUTTER_VERSION: 3.50.2
+  GO_VERSION: 1.27.3
+  NDK_VERSION: 28.2.13676358
+jobs:
+  build:
+    name: Build customized Android ARM64 APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Fetch Concord CA bundle
+        run: |
+          mkdir -p concord/assets
+          curl -fsSL --retry 3 https://curl.se/ca/cacert.pem -o concord/assets/ca-certificates.crt
+          test -s concord/assets/ca-certificates.crt
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+          cache-dependency-path: concord/crates/tsnet/go/go.sum
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: ${{ env.NDK_VERSION }}
+          link-to-sdk: true
+      - name: Install Flutter dependencies
+        run: flutter pub get
+      - name: Build ARM64 release APK
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: |
+          flutter --version
+          go version
+          flutter build apk --release --target-platform android-arm64 --split-per-abi
+      - name: Verify APK and calculate SHA256
+        run: |
+          apk=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          test -s "$apk"
+          sha256sum "$apk" | tee SHA256SUMS.txt
+          file "$apk"
+      - name: Upload ARM64 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlClash-0.9.6-Custom-Android-ARM64
+          path: |
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
