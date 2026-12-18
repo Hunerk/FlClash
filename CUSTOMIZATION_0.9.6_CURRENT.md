@@ -13,11 +13,11 @@
 ### Fixed parameters
 | Parameter | Value |
 |---|---:|
-| Bar height | 52.5 dp |
+| Bar height | 50.5 dp |
 | Horizontal outer edge margin | 12 dp per side |
 | Top shadow room | 8 dp |
 | Internal bar padding | 3.72 dp per side |
-| Maximum item extent | 59.578 dp |
+| Four-item item extent | 59.578 dp |
 | Four-item crowded overlap | 8.25 dp |
 | Four-item minimum lens width | 78.12 dp |
 | Icon size | 22.51 dp |
@@ -26,37 +26,41 @@
 | Resting lens height scale | 85% |
 | Pressed lens width/height scale | 76.5% |
 
-### Total width calculation (four destinations)
+### Four-item bar width — exact constraint
 
-The 12 dp value is the **outer screen-edge margin**, not the bar's own width. It reserves 12 dp on the left and 12 dp on the right. The bar width is independently limited by the four-item width constraint.
+The 12 dp value is the **outer screen-edge margin**, not the bar width. The previous implementation only put a `maxWidth` ceiling on a loosely constrained child. A maximum constraint does not force the child to occupy that width, so changing the ceiling alone did not guarantee a visible width change.
 
-The current width cap uses:
-`Wbar = N × E + 4 × P`
+The four-item bar now receives a tight `SizedBox` width. Its width is calculated as:
+
+`Wbar = 4 × E + 4 × P`
 
 Where:
-- `N = 4` destinations
-- `E = 59.578 dp` maximum item extent
-- `P = 3.72 dp` internal bar padding
+- `E = 59.578 dp` is the per-item extent.
+- `P = 3.72 dp` is the internal padding on each side of each of the four item slots.
 
 Calculation:
-- Four item extents: `4 × 59.578 = 238.312 dp`
-- Padding allowance: `4 × 3.72 = 14.880 dp`
-- **Maximum floating bar width: `238.312 + 14.880 = 253.192 dp`**
+- Item area: `4 × 59.578 = 238.312 dp`
+- Internal padding: `4 × 3.72 = 14.880 dp`
+- **Exact four-item bar width: `238.312 + 14.880 = 253.192 dp`**
 
-The previous `E = 60.078 dp` produced:
-`4 × 60.078 + 4 × 3.72 = 255.192 dp`.
-
-That was 2.000 dp wider than the requested calibration. The item extent is therefore calibrated to `59.578 dp`, reducing the four-item width cap by exactly 2 dp while leaving height, icon size, padding, overlap, lens behavior, and 12 dp outer margins unchanged.
+This is the visible pill's layout width, including its internal horizontal padding. The external 12 dp screen-edge margins are outside this width and are not added to the pill width.
 
 ### Screen-width behavior
 
-Let the available screen width be `S`:
-- Usable width after outer margins: `S - 2 × 12 = S - 24 dp`.
-- Actual bar width is capped at `min(253.192 dp, S - 24 dp)`.
-- When `S >= 277.192 dp`, the bar uses its 253.192 dp cap and is centered; the remaining side clearance is `(S - 253.192) / 2` on each side.
-- When `S < 277.192 dp`, the bar contracts to the available `S - 24 dp`; the 12 dp outer margins remain.
+Let `S` be the available screen width:
+- Outer horizontal margins reserve `12 + 12 = 24 dp`.
+- Available width for the bar: `S - 24 dp`.
+- Actual width: `min(253.192 dp, S - 24 dp)`.
+- If `S >= 277.192 dp`, the bar is exactly `253.192 dp` wide and centered.
+- If `S < 277.192 dp`, Flutter's parent constraints reduce the tight width to fit the available `S - 24 dp`; the 12 dp outer margins remain.
 
-The 12 dp margins therefore determine the minimum distance from the screen edges on narrow screens, but do not determine the normal four-item bar width on wider phones.
+The four-item width is forced by `SizedBox(width: 253.192)`, not merely suggested by `ConstrainedBox(maxWidth: 253.192)`. This is the key correction that makes the target width effective.
+
+### Height calculation
+- Floating pill height: `50.5 dp` (reduced by exactly 2 dp from 52.5 dp).
+- Top shadow room: `8 dp`.
+- Bottom safe-area margin: `max(12 dp, system bottom inset)`.
+- Total dock layout height: `8 + 50.5 + bottom safe-area margin`.
 
 ## Floating dock layout and visual behavior
 - Four-item row is centered.
