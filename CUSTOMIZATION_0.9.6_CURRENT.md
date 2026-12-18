@@ -26,18 +26,17 @@
 | Resting lens height scale | 85% |
 | Pressed lens width/height scale | 76.5% |
 
-### Floating bar width — fixed at 251 dp
+### Floating bar width — three-item compact, four-item 230 dp
 
-The previous implementation had a special branch for five or more destinations:
-- Four destinations received a tight width calculated from item extents.
-- Five or more destinations received `width: null`, so the floating bar expanded to the available row width.
-- When the actual navigation list entered that five-item branch, changing the four-item width value had no visible effect, even though the bar height changed.
+The previous 251 dp tight width was applied to every destination count. That incorrectly made the three-item startup dock as wide as the four-item dock.
 
-The width is now applied uniformly to every destination count using both a maximum constraint and a tight `SizedBox(width: 251)`. This changes the actual layout width rather than only changing an unused four-item cap.
+The layout is now count-aware:
+- **3 destinations:** compact width = `3 × 59.578 + 4 × 3.72 = 194.974 dp`.
+- **4 or more destinations:** fixed maximum width = **230 dp**.
+- Outer screen-edge margins remain **12 dp per side**, outside the pill width.
+- On a narrow screen, Flutter may constrain the bar below these target widths.
 
-- Target pill width: **251 dp** for Android mobile navigation, including five-item layouts.
-- Outer screen-edge margins: **12 dp per side**, outside the pill width.
-- On a screen too narrow to fit 251 dp plus both margins, Flutter constrains the bar to the available width.
+The earlier width changes appeared ineffective because the three-item and four-item states were not being handled separately; the last change forced 251 dp in both states. This revision restores the compact three-item state and sets the actual four-item maximum to 230 dp.
 
 ### Height calculation
 - Floating pill height: `50.5 dp` (reduced by exactly 2 dp from 52.5 dp).
