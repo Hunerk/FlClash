@@ -1,6 +1,18 @@
 name: FlClash 0.9.7 Customized ARM64 APK
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'assets/**'
+      - 'assets_source/**'
+      - 'concord'
+      - 'lib/**'
+      - 'plugins/**'
+      - 'tool/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/build-custom-0.9.7-arm64.yml'
 permissions:
   contents: read
 
@@ -18,10 +30,10 @@ jobs:
     name: Build customized Android ARM64 APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout with submodules
+      - name: Checkout main with submodules
         uses: actions/checkout@v4
         with:
-          ref: custom-0.9.7-arm64
+          ref: main
           submodules: recursive
       - name: Fetch Concord CA bundle
         run: |
