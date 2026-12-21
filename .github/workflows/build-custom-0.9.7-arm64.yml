@@ -1,0 +1,83 @@
+name: FlClash 0.9.7 Customized ARM64 APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+concurrency:
+  group: custom-arm64-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  FLUTTER_VERSION: 3.50.3
+  GO_VERSION: 1.27.3
+  NDK_VERSION: 28.2.13676358
+  CA_BUNDLE: cacert-2026-09-25.pem
+  CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
+jobs:
+  build:
+    name: Build customized Android ARM64 APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with submodules
+        uses: actions/checkout@v4
+        with:
+          ref: custom-0.9.7-arm64
+          submodules: recursive
+      - name: Fetch Concord CA bundle
+        run: |
+          mkdir -p concord/assets
+          bundle=concord/assets/ca-certificates.crt
+          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
+          echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+          cache-dependency-path: concord/crates/tsnet/go/go.sum
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android NDK r28c
+        run: |
+          sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          test -x "$sdkmanager"
+          yes | "$sdkmanager" --licenses >/dev/null || true
+          "$sdkmanager" "ndk;${{ env.NDK_VERSION }}"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${{ env.NDK_VERSION }}" >> "$GITHUB_ENV"
+          test -d "$ANDROID_HOME/ndk/${{ env.NDK_VERSION }}"
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Install Flutter dependencies
+        run: flutter pub get
+      - name: Build ARM64 release APK with the project packager
+        run: |
+          flutter --version
+          go version
+          echo "Using NDK: $ANDROID_NDK_HOME"
+          dart tool/package.dart android --arch arm64 --env stable -v
+      - name: Verify APK and calculate SHA256
+        run: |
+          mapfile -t apks < <(find dist -maxdepth 1 -type f -name '*.apk' -print)
+          test "${#apks[@]}" -eq 1
+          test -s "${apks[0]}"
+          sha256sum "${apks[0]}" | tee dist/ARM64-SHA256.txt
+          file "${apks[0]}"
+          test -s dist/manifest.json
+      - name: Upload ARM64 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlClash-0.9.7-Custom-Android-ARM64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
