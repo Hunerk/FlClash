@@ -1,4 +1,5 @@
 name: FlClash 0.9.7 Customized ARM64 APK
+# Runs only the isolated ARM64 release build from main.
 on:
   workflow_dispatch:
   push:
